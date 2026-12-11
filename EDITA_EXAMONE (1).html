@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDITA EXAMONE – Exam Builder</title>
+<style>
+:root{--navy:#10243e;--blue:#2563eb;--cyan:#06b6d4;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#dce4ef;--green:#059669;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#10243e,#1d4ed8);color:white;padding:22px max(18px,calc((100% - 1180px)/2));}
+header h1{margin:0;font-size:clamp(22px,4vw,34px)}header p{margin:5px 0 0;color:#dbeafe}
+.wrap{max-width:1180px;margin:22px auto;padding:0 16px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,.tab{border:0;border-radius:10px;padding:10px 14px;font-weight:650;cursor:pointer;background:#e5edfa;color:#17365d}
+button.primary{background:var(--blue);color:white}button.dark{background:var(--navy);color:white}button.danger{background:#fee2e2;color:#991b1b}button:disabled{opacity:.45;cursor:not-allowed}
+.tab.active{background:var(--navy);color:white}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 5px 18px #1e3a5f0a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+label{display:block;font-weight:650;margin:8px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:white;font:inherit;color:var(--ink)}
+textarea{min-height:95px;resize:vertical}.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;background:#e0f2fe;color:#075985;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.hidden{display:none!important}
+.stat{background:#eff6ff;border-radius:12px;padding:13px}.stat b{font-size:22px;display:block}
+.question{border:1px solid var(--line);padding:14px;border-radius:12px;margin:12px 0}.options label{font-weight:400;display:flex;gap:9px;align-items:flex-start;padding:7px;background:#f8fafc;border-radius:8px}.options input{width:auto;margin-top:5px}
+.notice{padding:12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#854d0e;font-size:13px}
+.good{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:14px}
+footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
+@media(max-width:600px){.card{padding:14px}.wrap{margin:14px auto}header{padding:18px}}
+</style>
+</head>
+<body>
+<header><h1>🎓 EDITA EXAMONE</h1><p>Bank soal • Simulasi ujian • Token akses • Monitoring • Rekap nilai</p></header>
+<div class="wrap">
+ <div class="notice"><b>Mode demonstrasi offline.</b> Token, login, penyimpanan, dan deteksi aktivitas di file ini berjalan di perangkat/browser yang sama. Untuk ujian resmi atau banyak perangkat, wajib memakai server, database, HTTPS, autentikasi, dan pengawasan proktor. Ini bukan aplikasi resmi Kemendikdasmen dan bukan pengganti sistem TKA nasional.</div>
+ <div class="nav">
+  <button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="builder">Pembuat Soal</button><button class="tab" data-tab="exam">Ruang Ujian</button><button class="tab" data-tab="reports">Hasil & Log</button>
+ </div>
+ <section id="dashboard" class="panel">
+  <div class="card"><div class="row"><div><span class="pill">ADMIN / GURU</span><h2>Panel Pengelola</h2><p class="muted">Buat paket latihan TKA berdasarkan mapel, bentuk soal, dan tingkat kesulitan.</p></div><button class="primary" onclick="go('builder')">＋ Buat paket soal</button></div>
+   <div class="grid">
+    <div class="stat"><b id="bankCount">0</b><span>Soal di bank lokal</span></div><div class="stat"><b id="packCount">0</b><span>Paket ujian tersimpan</span></div><div class="stat"><b id="attemptCount">0</b><span>Pengumpulan jawaban</span></div><div class="stat"><b id="flagCount">0</b><span>Catatan aktivitas</span></div>
+   </div>
+  </div>
+  <div class="card"><h3>Kelompok mata pelajaran SMA/MA/SMK</h3><p><b>Mapel wajib TKA:</b> Bahasa Indonesia, Matematika, Bahasa Inggris.</p><p><b>Mapel pilihan TKA:</b> Matematika Lanjutan, Bahasa Indonesia Lanjutan, Bahasa Inggris Lanjutan, Fisika, Kimia, Biologi, Ekonomi, Sosiologi, Geografi, Sejarah, Antropologi, Pendidikan Pancasila/PPKn, Bahasa Arab, Bahasa Jerman, Bahasa Prancis, Bahasa Jepang, Bahasa Korea, Bahasa Mandarin, Produk/Projek Kreatif dan Kewirausahaan.</p><p class="muted">Daftar mengikuti informasi TKA SMA yang tersedia pada portal Pusat Asesmen Pendidikan. Pilihan mapel peserta mengikuti ketentuan pendaftaran yang berlaku.</p></div>
+  <div class="card"><h3>Alur penggunaan</h3><ol><li>Guru membuat paket dan menambahkan soal.</li><li>Guru menetapkan token masuk untuk peserta.</li><li>Siswa login dengan nama, kelas, dan token.</li><li>Siswa mengerjakan soal dengan timer dan pengacakan.</li><li>Siswa mengumpulkan jawaban dan menerima status selesai.</li><li>Guru memeriksa nilai, jawaban, dan catatan aktivitas.</li></ol></div>
+ </section>
+ <section id="builder" class="panel hidden">
+  <div class="card"><h2>Pembuat Paket Soal</h2>
+   <div class="grid">
+    <div><label>Nama paket</label><input id="packName" value="Simulasi TKA SMA – Paket 1"></div>
+    <div><label>Jenjang / fase</label><select id="grade"><option>Kelas XII – Fase F</option><option>Kelas XI – Fase F (pengayaan)</option><option>Kelas X – Fase E (latihan fondasi)</option><option>SMK/MAK – Kelas akhir</option></select></div>
+    <div><label>Mata pelajaran</label><select id="subject"></select></div>
+    <div><label>Bentuk soal</label><select id="type"><option value="pg">Pilihan Ganda (1 jawaban)</option><option value="pgk">Pilihan Ganda Kompleks (lebih dari 1)</option><option value="tf">Benar / Salah (latihan tambahan)</option><option value="short">Isian singkat (latihan tambahan)</option><option value="essay">Uraian / Esai (latihan tambahan)</option></select></div>
+    <div><label>Level kognitif</label><select id="level"><option>C2 – Memahami</option><option>C3 – Menerapkan</option><option selected>C4 – Menganalisis</option><option>C5 – Mengevaluasi</option><option>C6 – Mencipta</option></select></div>
+    <div><label>Kesulitan</label><select id="difficulty"><option>Mudah</option><option selected>Sedang</option><option>Sulit</option></select></div>
+    <div><label>Alokasi waktu paket (menit)</label><input id="duration" type="number" min="1" value="60"></div>
+    <div><label>Token masuk (contoh demo)</label><input id="entryToken" value="TKA2026"></div>
+    <div><label>Token keluar (dibagikan pengawas)</label><input id="exitToken" value="SELESAI26"></div>
+   </div>
+   <label>Stimulus / bacaan / data / konteks soal</label><textarea id="stimulus" placeholder="Masukkan teks, tabel, grafik (deskripsikan), kasus, atau konteks yang diperlukan."></textarea>
+   <label>Pertanyaan</label><textarea id="stem" placeholder="Tulis pertanyaan yang mengukur kompetensi mata pelajaran..."></textarea>
+   <div id="choiceArea"><div class="grid"><div><label>Opsi A</label><input class="opt" value="Pilihan A"></div><div><label>Opsi B</label><input class="opt" value="Pilihan B"></div><div><label>Opsi C</label><input class="opt" value="Pilihan C"></div><div><label>Opsi D</label><input class="opt" value="Pilihan D"></div></div></div>
+   <label>Kunci jawaban (PG: A/B/C/D; PGK: contoh A,C; TF: contoh B,S,B,S; isian/esai: pedoman)</label><input id="answer" placeholder="Contoh: B">
+   <label>Pembahasan / alasan jawaban</label><textarea id="explanation" placeholder="Jelaskan alasan jawaban benar dan kompetensi yang diukur."></textarea>
+   <div class="row"><button class="primary" onclick="addQuestion()">＋ Tambahkan ke bank soal</button><button onclick="savePack()">Simpan paket</button></div>
+  </div>
+  <div class="card"><div class="row"><h3>Bank soal paket aktif</h3><span class="pill" id="draftCount">0 soal</span></div><div id="draftList" class="muted">Belum ada soal. Tambahkan soal menggunakan formulir di atas.</div></div>
+ </section>
+ <section id="exam" class="panel hidden">
+  <div class="card" id="loginCard"><h2>🔐 Login Peserta Ujian</h2><div class="grid"><div><label>Nama lengkap</label><input id="studentName" placeholder="Nama siswa"></div><div><label>Kelas</label><input id="studentClass" placeholder="XII-A"></div><div><label>Token masuk</label><input id="studentToken" placeholder="Masukkan token dari pengawas"></div></div><p class="muted">Gunakan token yang dibuat guru. Sesi demo hanya tersimpan pada browser/perangkat ini.</p><button class="primary" onclick="startExam()">Masuk ruang ujian</button><p id="loginMsg" class="bad"></p></div>
+  <div class="card hidden" id="examCard"><div class="row"><div><span class="pill">UJIAN BERLANGSUNG</span><h2 id="examTitle">Simulasi TKA</h2><p id="candidate" class="muted"></p></div><div class="stat"><b id="timer">60:00</b><span>Sisa waktu</span></div></div><div class="notice">Jangan berpindah tab atau keluar dari layar ujian. Aktivitas tertentu dicatat sebagai indikator untuk ditinjau pengawas, bukan bukti otomatis kecurangan.</div><div id="examQuestions"></div><div class="row"><button class="primary" onclick="submitExam()">Kumpulkan jawaban</button><span class="muted" id="answeredCount"></span></div></div>
+  <div class="card hidden" id="finishCard"><h2>Ujian selesai</h2><p id="finishText"></p><label>Token keluar (verifikasi pengawas)</label><input id="finishToken" placeholder="Masukkan token keluar"><button class="dark" onclick="verifyExit()">Verifikasi & tutup sesi</button><p id="exitMsg" class="muted"></p></div>
+ </section>
+ <section id="reports" class="panel hidden">
+  <div class="card"><div class="row"><h2>Hasil & Catatan Aktivitas</h2><button onclick="exportCSV()">Unduh rekap CSV</button></div><div id="resultsTable" class="muted">Belum ada hasil.</div></div>
+  <div class="card"><h3>Catatan anti-kecurangan (demo)</h3><div id="logs" class="muted">Belum ada catatan.</div><p class="muted">Catatan aktivitas harus ditafsirkan secara proporsional. Perpindahan tab dapat terjadi karena notifikasi, panggilan, atau kendala teknis.</p></div>
+  <div class="card"><h3>Reset data demo</h3><p class="muted">Menghapus paket, bank soal, hasil, dan log dari browser ini.</p><button class="danger" onclick="resetAll()">Hapus seluruh data lokal</button></div>
+ </section>
+</div><footer>EDITA EXAMONE • Prototipe pembelajaran independen • Bukan aplikasi resmi pemerintah</footer>
+<script>
+const subjects=["Bahasa Indonesia","Matematika","Bahasa Inggris","Matematika Lanjutan","Bahasa Indonesia Lanjutan","Bahasa Inggris Lanjutan","Fisika","Kimia","Biologi","Ekonomi","Sosiologi","Geografi","Sejarah","Antropologi","Pendidikan Pancasila / PPKn","Bahasa Arab","Bahasa Jerman","Bahasa Prancis","Bahasa Jepang","Bahasa Korea","Bahasa Mandarin","Produk/Projek Kreatif dan Kewirausahaan"];
+const $=id=>document.getElementById(id);
+subjects.forEach(s=>$("subject").add(new Option(s,s)));
+let packs=JSON.parse(localStorage.getItem("tka_packs")||"[]"), results=JSON.parse(localStorage.getItem("tka_results")||"[]"), logs=JSON.parse(localStorage.getItem("tka_logs")||"[]");
+let draft=[], active=null, answers={}, seconds=0, tick=null, submitted=false;
+function persist(){localStorage.setItem("tka_packs",JSON.stringify(packs));localStorage.setItem("tka_results",JSON.stringify(results));localStorage.setItem("tka_logs",JSON.stringify(logs));updateDash()}
+function logEvent(msg){logs.unshift({time:new Date().toLocaleString("id-ID"),msg});persist();renderLogs()}
+function go(tab){document.querySelectorAll(".panel").forEach(x=>x.classList.add("hidden"));$(tab).classList.remove("hidden");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));if(tab==="reports")renderReports()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+function updateDash(){$("bankCount").textContent=packs.reduce((n,p)=>n+p.questions.length,0)+draft.length;$("packCount").textContent=packs.length;$("attemptCount").textContent=results.length;$("flagCount").textContent=logs.length}
+function addQuestion(){
+ let type=$("type").value, stem=$("stem").value.trim(), answer=$("answer").value.trim();
+ if(!stem||!answer){alert("Pertanyaan dan kunci/pedoman jawaban wajib diisi.");return}
+ let opts=[...document.querySelectorAll(".opt")].map(x=>x.value.trim());
+ if(["pg","pgk"].includes(type)&&opts.some(x=>!x)){alert("Lengkapi semua opsi jawaban.");return}
+ draft.push({subject:$("subject").value,type,level:$("level").value,difficulty:$("difficulty").value,stimulus:$("stimulus").value,stem,opts,answer,explanation:$("explanation").value});
+ $("stem").value="";$("answer").value="";$("explanation").value="";renderDraft();updateDash();
+}
+function renderDraft(){$("draftCount").textContent=draft.length+" soal";$("draftList").innerHTML=draft.length?draft.map((q,i)=>`<div class="question"><b>${i+1}. ${esc(q.stem)}</b><div class="muted">${esc(q.subject)} • ${q.type.toUpperCase()} • ${esc(q.level)}</div><button class="danger" onclick="draft.splice(${i},1);renderDraft();updateDash()">Hapus</button></div>`).join(""):"Belum ada soal."}
+function savePack(){if(!draft.length){alert("Tambahkan minimal satu soal.");return}let p={id:Date.now(),name:$("packName").value,grade:$("grade").value,subject:$("subject").value,duration:Math.max(1,Number($("duration").value)||60),entry:$("entryToken").value.trim(),exit:$("exitToken").value.trim(),questions:[...draft]};if(!p.entry||!p.exit){alert("Isi token masuk dan token keluar.");return}packs.push(p);draft=[];persist();renderDraft();alert("Paket tersimpan di browser ini. Token masuk: "+p.entry+" | Token keluar: "+p.exit)}
+function startExam(){let token=$("studentToken").value.trim(),p=packs[packs.length-1];if(!p){$("loginMsg").textContent="Belum ada paket. Guru harus membuat dan menyimpan paket terlebih dahulu.";return}if(token!==p.entry){$("loginMsg").textContent="Token masuk tidak valid.";return}let name=$("studentName").value.trim(),cl=$("studentClass").value.trim();if(!name||!cl){$("loginMsg").textContent="Nama dan kelas wajib diisi.";return}
+ active={pack:p,name,cl,start:Date.now(),flags:[]};answers={};submitted=false;seconds=p.duration*60;
+ $("loginCard").classList.add("hidden");$("examCard").classList.remove("hidden");$("examTitle").textContent=p.name;$("candidate").textContent=name+" • "+cl+" • "+p.subject;
+ let qs=[...p.questions].sort(()=>Math.random()-.5);active.questions=qs;renderExam();logEvent("Sesi dimulai: "+name+" ("+cl+")");tick=setInterval(()=>{seconds--;let m=Math.floor(seconds/60),s=seconds%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");if(seconds<=0)submitExam(true)},1000);
+}
+function renderExam(){$("examQuestions").innerHTML=active.questions.map((q,i)=>{let opts=q.opts||[];let body="";
+ if(q.type==="pg"||q.type==="pgk"){body=opts.map((o,j)=>`<label><input type="${q.type==="pg"?"radio":"checkbox"}" name="q${i}" value="${"ABCD"[j]}" onchange="setAnswer(${i},'${"ABCD"[j]}',this)"> ${"ABCD"[j]}. ${esc(o)}</label>`).join("")}
+ else if(q.type==="tf"){body=["Benar","Salah"].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j===0?"B":"S"}" onchange="setAnswer(${i},this.value,this)"> ${o}</label>`).join("")}
+ else body=`<textarea placeholder="Tuliskan jawaban..." onchange="setAnswer(${i},this.value,this)"></textarea>`;
+ return `<div class="question"><b>Soal ${i+1} • ${q.type.toUpperCase()}</b>${q.stimulus?`<p>${esc(q.stimulus)}</p>`:""}<p>${esc(q.stem)}</p><div class="options">${body}</div></div>`}).join("");updateAnswered()}
+function setAnswer(i,v,el){if(active.questions[i].type==="pgk"){let arr=answers[i]||[];if(el.checked)arr.push(v);else arr=arr.filter(x=>x!==v);answers[i]=arr.sort().join(",")}else answers[i]=v;updateAnswered()}
+function updateAnswered(){$("answeredCount").textContent=Object.keys(answers).filter(k=>String(answers[k]).trim()).length+" dari "+active.questions.length+" soal terjawab"}
+document.addEventListener("visibilitychange",()=>{if(active&&!submitted&&document.hidden){active.flags.push("Perpindahan tab/aplikasi");logEvent("Indikator perpindahan tab: "+active.name)}});
+window.addEventListener("blur",()=>{if(active&&!submitted){active.flags.push("Jendela kehilangan fokus");logEvent("Jendela kehilangan fokus: "+active.name)}});
+function submitExam(auto=false){if(!active||submitted)return;if(!auto&&!confirm("Kumpulkan jawaban sekarang?"))return;submitted=true;clearInterval(tick);let correct=0,gradable=0;
+ active.questions.forEach((q,i)=>{if(["pg","pgk","tf"].includes(q.type)){gradable++;let a=String(answers[i]||"").toUpperCase().replace(/\s/g,""),k=String(q.answer||"").toUpperCase().replace(/\s/g,"");if(a===k)correct++}});
+ let score=gradable?Math.round(correct/gradable*100):null;
+ let rec={date:new Date().toLocaleString("id-ID"),name:active.name,cl:active.cl,pack:active.pack.name,subject:active.pack.subject,score,correct,gradable,answers,flags:active.flags};
+ results.push(rec);persist();$("examCard").classList.add("hidden");$("finishCard").classList.remove("hidden");$("finishText").textContent=`Jawaban tersimpan pada browser ini. Nilai otomatis untuk soal objektif: ${score===null?"Menunggu penilaian guru":score+"/100"}. ${auto?"Waktu habis. ":""}Minta token keluar kepada pengawas.`;logEvent("Jawaban dikumpulkan: "+active.name+" | skor "+(score??"manual"));active=null}
+function verifyExit(){let p=packs[packs.length-1];if(!$("finishToken").value.trim()||!p||$("finishToken").value.trim()!==p.exit){$("exitMsg").textContent="Token keluar tidak sesuai. Hubungi pengawas.";return}$("exitMsg").textContent="Token keluar valid. Sesi ditutup.";logEvent("Token keluar diverifikasi.");$("finishCard").classList.add("hidden");$("loginCard").classList.remove("hidden");$("studentToken").value="";$("finishToken").value=""}
+function renderReports(){$("resultsTable").innerHTML=results.length?`<table><tr><th>Waktu</th><th>Nama</th><th>Kelas</th><th>Paket</th><th>Mapel</th><th>Nilai</th></tr>${results.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.name)}</td><td>${esc(r.cl)}</td><td>${esc(r.pack)}</td><td>${esc(r.subject)}</td><td>${r.score??"Perlu koreksi"}</td></tr>`).join("")}</table>`:"Belum ada hasil.";renderLogs()}
+function renderLogs(){$("logs").innerHTML=logs.length?logs.map(l=>`<div class="question"><b>${esc(l.time)}</b><br>${esc(l.msg)}</div>`).join(""):"Belum ada catatan."}
+function exportCSV(){let rows=[["Waktu","Nama","Kelas","Paket","Mapel","Nilai","Benar","Jumlah objektif","Indikator"] ,...results.map(r=>[r.date,r.name,r.cl,r.pack,r.subject,r.score,r.correct,r.gradable,(r.flags||[]).join(";")])];let csv=rows.map(r=>r.map(x=>'"'+String(x??"").replaceAll('"','""')+'"').join(",")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="rekap-edita-examone.csv";a.click();URL.revokeObjectURL(a.href)}
+function resetAll(){if(!confirm("Hapus seluruh data demo di browser ini?"))return;localStorage.removeItem("tka_packs");localStorage.removeItem("tka_results");localStorage.removeItem("tka_logs");packs=[];results=[];logs=[];draft=[];renderDraft();persist();renderReports()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+updateDash();renderDraft();
+</script></body></html>
